@@ -10,11 +10,12 @@ import {
 } from "@/components/ui/item"
 
 import Link from "next/link"
+import { ROUTES } from "@/constants/routes"
 
 export default function QuotationsPage() {
   return (
     <div className="flex w-full flex-col gap-6 px-4 lg:gap-2 lg:px-6">
-      <Item variant="outline" size="sm" render={<Link href="/new-quotation">
+      <Item variant="outline" size="sm" render={<Link href={ROUTES.quotations.new}>
         <ItemMedia>
             <IconMessageCirclePlus className="size-5"></IconMessageCirclePlus>
         </ItemMedia>

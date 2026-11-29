@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/sidebar"
 import { IconHome, IconBuildingStore , IconDashboard, IconListDetails, IconChartBar, IconFolder, IconUsers, IconCamera, IconFileDescription, IconFileAi, IconSettings, IconHelp, IconSearch, IconDatabase, IconReport, IconFileWord, IconInnerShadowTop } from "@tabler/icons-react"
 import Link from "next/link"
+import { ROUTES } from "@/constants/routes"
 
 const data = {
   user: {
@@ -34,7 +35,7 @@ const data = {
     },
     {
       title: "Compra de estoque",
-      url: "/quotations",
+      url: ROUTES.quotations.list,
       icon: (
         <IconBuildingStore
         />
