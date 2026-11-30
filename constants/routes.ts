@@ -1,4 +1,8 @@
 export const ROUTES = {
+  auth: {
+    signUp: "/sign-up",
+    signIn: "/sign-in",
+  },
   home: "/dashboard",
   quotations: {
     list: "/quotations",

@@ -126,7 +126,7 @@ export default function SignUpPage() {
           </Button>
         </Field>
         <FieldDescription className="text-center">
-          Already have an account? <Link href="/sign-in">Sign in</Link>
+          Already have an account? <Link href={ROUTES.auth.signIn}>Sign in</Link>
         </FieldDescription>
       </FieldGroup>
 

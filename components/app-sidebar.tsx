@@ -45,7 +45,7 @@ const data = {
   navMain: [
     {
       title: "Início",
-      url: "/",
+      url: ROUTES.home,
       icon: <IconHome />,
     },
     {
@@ -70,7 +70,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton
               className="data-[slot=sidebar-menu-button]:p-1.5!"
-              render={<Link href="/" />}
+              render={<Link href={ROUTES.home} />}
             >
               <IconInnerShadowTop className="size-5!" />
               <span className="text-base font-semibold">Padaria Vó Maria</span>
