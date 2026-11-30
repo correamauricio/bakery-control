@@ -1,5 +1,5 @@
-import { columns, Payment } from "./columns"
-import { DataTable } from "./data-table"
+import { columns, Payment } from "./columns";
+import { DataTable } from "./data-table";
 
 async function getData(): Promise<Payment[]> {
   // Fetch data from your API here.
@@ -76,15 +76,15 @@ async function getData(): Promise<Payment[]> {
       status: "success",
       email: "gabriel.martins@exemplo.com",
     },
-  ]
+  ];
 }
 
 export default async function ProductsPage() {
-  const data = await getData()
+  const data = await getData();
 
   return (
     <div className="container mx-auto py-10">
       <DataTable columns={columns} data={data} />
     </div>
-  )
+  );
 }
