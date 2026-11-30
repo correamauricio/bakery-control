@@ -16,5 +16,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [ROUTES.home, ROUTES.quotations], // Specify the routes the middleware applies to
+  matcher: ["/dashboard", "/quotations"], // Specify the routes the middleware applies to
 };
