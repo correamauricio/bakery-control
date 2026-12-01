@@ -28,7 +28,7 @@ export default async function AppLayout({
         } as React.CSSProperties
       }
     >
-      <AppSidebar variant="inset" />
+      <AppSidebar variant="inset" user={session.user} />
       <SidebarInset>
         <SiteHeader />
         <div className="flex flex-1 flex-col">

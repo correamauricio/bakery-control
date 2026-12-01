@@ -35,6 +35,7 @@ import {
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { ROUTES } from "@/constants/routes";
+import { UserProfileProps } from "@/types/auth";
 
 const data = {
   user: {
@@ -62,7 +63,11 @@ const data = {
     },
   ],
 };
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+
+export function AppSidebar({
+  user,
+  ...props
+}: { user: UserProfileProps } & React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -83,7 +88,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser user={user} />
       </SidebarFooter>
     </Sidebar>
   );
