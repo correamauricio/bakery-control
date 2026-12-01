@@ -16,6 +16,8 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { ROUTES } from "@/constants/routes";
+import { authClient } from "@/lib/auth-client";
 import {
   IconDotsVertical,
   IconUserCircle,
@@ -23,6 +25,7 @@ import {
   IconNotification,
   IconLogout,
 } from "@tabler/icons-react";
+import { redirect } from "next/navigation";
 
 export function NavUser({
   user,
@@ -85,7 +88,12 @@ export function NavUser({
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={async () => {
+                await authClient.signOut();
+                redirect(ROUTES.auth.signIn);
+              }}
+            >
               <IconLogout />
               Log out
             </DropdownMenuItem>
