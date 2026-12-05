@@ -18,5 +18,11 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  session: {
+    cookieCache: {
+      enabled: true,
+      maxAge: 5 * 60,
+    },
+  },
   plugins: [admin(), nextCookies()], // make sure nextCookies is the last plugin in the array
 });

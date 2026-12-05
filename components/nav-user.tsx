@@ -26,10 +26,11 @@ import {
   IconNotification,
   IconLogout,
 } from "@tabler/icons-react";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 export function NavUser({ user }: { user: UserProfileProps }) {
   const { isMobile } = useSidebar();
+  const router = useRouter();
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -86,8 +87,14 @@ export function NavUser({ user }: { user: UserProfileProps }) {
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={async () => {
-                await authClient.signOut();
-                redirect(ROUTES.auth.signIn);
+                await authClient.signOut({
+                  fetchOptions: {
+                    onSuccess: () => {
+                      router.push(ROUTES.auth.signIn);
+                      router.refresh();
+                    },
+                  },
+                });
               }}
             >
               <IconLogout />
