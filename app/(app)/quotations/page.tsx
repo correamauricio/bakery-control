@@ -11,8 +11,10 @@ import {
 
 import Link from "next/link";
 import { ROUTES } from "@/constants/routes";
+import { verifySession } from "@/lib/auth/session";
 
-export default function QuotationsPage() {
+export default async function QuotationsPage() {
+  const session = await verifySession();
   return (
     <div className="flex w-full flex-col gap-6 px-4 lg:gap-2 lg:px-6">
       <Item

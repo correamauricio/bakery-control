@@ -9,4 +9,5 @@ export const ROUTES = {
     new: "/quotations/new",
     detail: (id: number) => `/quotations/${id}`,
   },
+  admin: "/admin",
 };

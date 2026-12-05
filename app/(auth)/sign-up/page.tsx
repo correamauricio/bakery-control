@@ -1,6 +1,6 @@
 "use client";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 import { useState } from "react";
 import { ROUTES } from "@/constants/routes";
 import { useRouter } from "next/navigation";
@@ -126,7 +126,8 @@ export default function SignUpPage() {
           </Button>
         </Field>
         <FieldDescription className="text-center">
-          Already have an account? <Link href={ROUTES.auth.signIn}>Sign in</Link>
+          Already have an account?{" "}
+          <Link href={ROUTES.auth.signIn}>Sign in</Link>
         </FieldDescription>
       </FieldGroup>
 

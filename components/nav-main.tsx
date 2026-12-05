@@ -8,17 +8,21 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { UserProfileProps } from "@/types/auth";
 import { IconCirclePlusFilled, IconMail } from "@tabler/icons-react";
 import Link from "next/link";
 
 export function NavMain({
   items,
+  user,
 }: {
   items: {
     title: string;
     url: string;
     icon?: React.ReactNode;
+    roles?: string[];
   }[];
+  user: UserProfileProps;
 }) {
   return (
     <SidebarGroup>
@@ -45,16 +49,22 @@ export function NavMain({
           </SidebarMenuItem>
         </SidebarMenu> */}
         <SidebarMenu>
-          {items.map((item) => (
-            <Link key={item.title} href={item.url}>
-              <SidebarMenuItem>
-                <SidebarMenuButton tooltip={item.title}>
+          {items.map((item) => {
+            if (
+              item.roles &&
+              (!user?.role || !item.roles.includes(user.role))
+            ) {
+              return null;
+            }
+            return (
+              <SidebarMenuItem key={item.title}>
+                <SidebarMenuButton render={<Link href={item.url} />}>
                   {item.icon}
                   <span>{item.title}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-            </Link>
-          ))}
+            );
+          })}
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>

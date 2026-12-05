@@ -1,7 +1,7 @@
 // app/sign-in/page.tsx
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { SignInForm } from "@/components/sign-in-form";
 import { ROUTES } from "@/constants/routes";
 

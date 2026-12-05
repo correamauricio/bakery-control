@@ -32,6 +32,7 @@ import {
   IconReport,
   IconFileWord,
   IconInnerShadowTop,
+  IconUserShield,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { ROUTES } from "@/constants/routes";
@@ -61,6 +62,12 @@ const data = {
       url: "#",
       icon: <IconHelp />,
     },
+    {
+      title: "Admin",
+      url: ROUTES.admin,
+      icon: <IconUserShield />,
+      roles: ["admin"],
+    },
   ],
 };
 
@@ -84,8 +91,12 @@ export function AppSidebar({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
+        <NavMain items={data.navMain} user={user} />
+        <NavSecondary
+          items={data.navSecondary}
+          user={user}
+          className="mt-auto"
+        />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

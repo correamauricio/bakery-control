@@ -17,7 +17,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { ROUTES } from "@/constants/routes";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 import { UserProfileProps } from "@/types/auth";
 import {
   IconDotsVertical,

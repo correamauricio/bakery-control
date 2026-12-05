@@ -1,3 +1,4 @@
+import { verifySession } from "@/lib/auth/session";
 import { columns, Payment } from "./columns";
 import { DataTable } from "./data-table";
 
@@ -80,6 +81,7 @@ async function getData(): Promise<Payment[]> {
 }
 
 export default async function ProductsPage() {
+  const session = await verifySession();
   const data = await getData();
 
   return (
