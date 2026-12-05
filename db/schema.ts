@@ -154,9 +154,10 @@ export const productCategory = pgTable(
   "product_category",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    userId: text("user_id")
+    organizationId: text("organization_id")
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(() => organization.id, { onDelete: "cascade" }),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
     name: text("name").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
@@ -166,16 +167,23 @@ export const productCategory = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table) => [uniqueIndex("product_category_idx").on(table.userId, table.name)],
+  (table) => [
+    uniqueIndex("product_category_org_name_idx").on(
+      table.organizationId,
+      table.name,
+    ),
+    index("product_category_user_id_idx").on(table.userId),
+  ],
 );
 
 export const product = pgTable(
   "product",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    userId: text("user_id")
+    organizationId: text("organization_id")
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(() => organization.id, { onDelete: "cascade" }),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
     name: text("name").notNull(),
     categoryId: uuid("category_id")
       .notNull()
@@ -189,6 +197,7 @@ export const product = pgTable(
       .notNull(),
   },
   (table) => [
+    index("product_organization_id_idx").on(table.organizationId),
     index("product_category_id_idx").on(table.categoryId),
     index("product_user_id_idx").on(table.userId),
   ],
@@ -198,9 +207,10 @@ export const supplier = pgTable(
   "supplier",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    userId: text("user_id")
+    organizationId: text("organization_id")
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(() => organization.id, { onDelete: "cascade" }),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
     name: text("name").notNull(),
     phone: varchar("phone", { length: 20 }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -212,7 +222,8 @@ export const supplier = pgTable(
       .notNull(),
   },
   (table) => [
-    uniqueIndex("supplier_user_phone_idx").on(table.userId, table.phone),
+    uniqueIndex("supplier_org_phone_idx").on(table.organizationId, table.phone),
+    index("supplier_user_id_idx").on(table.userId),
   ],
 );
 
@@ -227,9 +238,10 @@ export const quotation = pgTable(
   "quotation",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    userId: text("user_id")
+    organizationId: text("organization_id")
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(() => organization.id, { onDelete: "cascade" }),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
     title: text("title").notNull(),
     status: quotationStatus("status").default("draft").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -240,7 +252,10 @@ export const quotation = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table) => [index("quotation_user_id_idx").on(table.userId)],
+  (table) => [
+    index("quotation_organization_id_idx").on(table.organizationId),
+    index("quotation_user_id_idx").on(table.userId),
+  ],
 );
 
 export const quotationSupplierRequest = pgTable(
@@ -367,6 +382,22 @@ export const relations = defineRelations(
         from: r.organization.id,
         to: r.invitation.organizationId,
       }),
+      productCategories: r.many.productCategory({
+        from: r.organization.id,
+        to: r.productCategory.organizationId,
+      }),
+      products: r.many.product({
+        from: r.organization.id,
+        to: r.product.organizationId,
+      }),
+      suppliers: r.many.supplier({
+        from: r.organization.id,
+        to: r.supplier.organizationId,
+      }),
+      quotations: r.many.quotation({
+        from: r.organization.id,
+        to: r.quotation.organizationId,
+      }),
     },
     member: {
       organization: r.one.organization({
@@ -389,6 +420,10 @@ export const relations = defineRelations(
       }),
     },
     productCategory: {
+      organization: r.one.organization({
+        from: r.productCategory.organizationId,
+        to: r.organization.id,
+      }),
       user: r.one.user({
         from: r.productCategory.userId,
         to: r.user.id,
@@ -399,6 +434,10 @@ export const relations = defineRelations(
       }),
     },
     product: {
+      organization: r.one.organization({
+        from: r.product.organizationId,
+        to: r.organization.id,
+      }),
       user: r.one.user({
         from: r.product.userId,
         to: r.user.id,
@@ -413,6 +452,10 @@ export const relations = defineRelations(
       }),
     },
     supplier: {
+      organization: r.one.organization({
+        from: r.supplier.organizationId,
+        to: r.organization.id,
+      }),
       user: r.one.user({
         from: r.supplier.userId,
         to: r.user.id,
@@ -423,6 +466,10 @@ export const relations = defineRelations(
       }),
     },
     quotation: {
+      organization: r.one.organization({
+        from: r.quotation.organizationId,
+        to: r.organization.id,
+      }),
       user: r.one.user({
         from: r.quotation.userId,
         to: r.user.id,
