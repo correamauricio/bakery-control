@@ -1,5 +1,20 @@
 import { defineRelations } from "drizzle-orm";
-import { pgTable, text, timestamp, boolean, index } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  boolean,
+  index,
+  varchar,
+  uniqueIndex,
+  uuid,
+  numeric,
+  pgEnum,
+} from "drizzle-orm/pg-core";
+
+// ==========================================
+// Better Auth (mantido intacto)
+// ==========================================
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -78,8 +93,170 @@ export const verification = pgTable(
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
 
+// ==========================================
+// Domínio
+// ==========================================
+
+export const productUnit = pgEnum("product_unit", ["ml", "l", "g", "kg", "un"]);
+
+export const productCategory = pgTable(
+  "product_category",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [uniqueIndex("product_category_idx").on(table.userId, table.name)],
+);
+
+export const product = pgTable(
+  "product",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => productCategory.id, { onDelete: "restrict" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("product_category_id_idx").on(table.categoryId),
+    index("product_user_id_idx").on(table.userId),
+  ],
+);
+
+export const supplier = pgTable(
+  "supplier",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    phone: varchar("phone", { length: 20 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("supplier_user_phone_idx").on(table.userId, table.phone),
+  ],
+);
+
+export const quotationStatus = pgEnum("quotation_status", [
+  "draft",
+  "open",
+  "done",
+  "canceled",
+]);
+
+export const quotation = pgTable(
+  "quotation",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    status: quotationStatus("status").default("draft").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [index("quotation_user_id_idx").on(table.userId)],
+);
+
+export const quotationSupplierRequest = pgTable(
+  "quotation_supplier_request",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    quotationId: uuid("quotation_id")
+      .notNull()
+      .references(() => quotation.id, { onDelete: "cascade" }),
+    supplierId: uuid("supplier_id")
+      .notNull()
+      .references(() => supplier.id, { onDelete: "restrict" }),
+    sent: boolean("sent").default(false).notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("quotation_supplier_request_idx").on(
+      table.quotationId,
+      table.supplierId,
+    ),
+    index("quotation_supplier_request_supplier_id_idx").on(table.supplierId),
+  ],
+);
+
+export const requestedItem = pgTable(
+  "requested_item",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    quotationId: uuid("quotation_id")
+      .notNull()
+      .references(() => quotation.id, { onDelete: "cascade" }),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => product.id, { onDelete: "restrict" }),
+    quantity: numeric("quantity", { precision: 10, scale: 3 }).notNull(),
+    unit: productUnit("unit").notNull(),
+    notes: text("notes"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("requested_item_quotation_id_idx").on(table.quotationId),
+    index("requested_item_product_id_idx").on(table.productId),
+  ],
+);
+
+// ==========================================
+// Relations (Drizzle v1)
+// ==========================================
+
 export const relations = defineRelations(
-  { user, session, account, verification },
+  {
+    user,
+    session,
+    account,
+    verification,
+    productCategory,
+    product,
+    supplier,
+    quotation,
+    quotationSupplierRequest,
+    requestedItem,
+  },
   (r) => ({
     user: {
       sessions: r.many.session({
@@ -89,6 +266,22 @@ export const relations = defineRelations(
       accounts: r.many.account({
         from: r.user.id,
         to: r.account.userId,
+      }),
+      productCategories: r.many.productCategory({
+        from: r.user.id,
+        to: r.productCategory.userId,
+      }),
+      products: r.many.product({
+        from: r.user.id,
+        to: r.product.userId,
+      }),
+      suppliers: r.many.supplier({
+        from: r.user.id,
+        to: r.supplier.userId,
+      }),
+      quotations: r.many.quotation({
+        from: r.user.id,
+        to: r.quotation.userId,
       }),
     },
     session: {
@@ -101,6 +294,74 @@ export const relations = defineRelations(
       user: r.one.user({
         from: r.account.userId,
         to: r.user.id,
+      }),
+    },
+    productCategory: {
+      user: r.one.user({
+        from: r.productCategory.userId,
+        to: r.user.id,
+      }),
+      products: r.many.product({
+        from: r.productCategory.id,
+        to: r.product.categoryId,
+      }),
+    },
+    product: {
+      user: r.one.user({
+        from: r.product.userId,
+        to: r.user.id,
+      }),
+      category: r.one.productCategory({
+        from: r.product.categoryId,
+        to: r.productCategory.id,
+      }),
+      requestedItems: r.many.requestedItem({
+        from: r.product.id,
+        to: r.requestedItem.productId,
+      }),
+    },
+    supplier: {
+      user: r.one.user({
+        from: r.supplier.userId,
+        to: r.user.id,
+      }),
+      quotationRequests: r.many.quotationSupplierRequest({
+        from: r.supplier.id,
+        to: r.quotationSupplierRequest.supplierId,
+      }),
+    },
+    quotation: {
+      user: r.one.user({
+        from: r.quotation.userId,
+        to: r.user.id,
+      }),
+      supplierRequests: r.many.quotationSupplierRequest({
+        from: r.quotation.id,
+        to: r.quotationSupplierRequest.quotationId,
+      }),
+      requestedItems: r.many.requestedItem({
+        from: r.quotation.id,
+        to: r.requestedItem.quotationId,
+      }),
+    },
+    quotationSupplierRequest: {
+      quotation: r.one.quotation({
+        from: r.quotationSupplierRequest.quotationId,
+        to: r.quotation.id,
+      }),
+      supplier: r.one.supplier({
+        from: r.quotationSupplierRequest.supplierId,
+        to: r.supplier.id,
+      }),
+    },
+    requestedItem: {
+      quotation: r.one.quotation({
+        from: r.requestedItem.quotationId,
+        to: r.quotation.id,
+      }),
+      product: r.one.product({
+        from: r.requestedItem.productId,
+        to: r.product.id,
       }),
     },
   }),
