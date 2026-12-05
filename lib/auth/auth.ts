@@ -3,7 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@/db/drizzle";
 import { user, session, account, verification } from "@/db/schema";
 import { nextCookies } from "better-auth/next-js";
-import { admin } from "better-auth/plugins";
+import { admin, organization } from "better-auth/plugins";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -24,5 +24,5 @@ export const auth = betterAuth({
       maxAge: 5 * 60,
     },
   },
-  plugins: [admin(), nextCookies()], // make sure nextCookies is the last plugin in the array
+  plugins: [organization(), admin(), nextCookies()], // make sure nextCookies is the last plugin in the array
 });
