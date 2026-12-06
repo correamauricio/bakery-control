@@ -13,7 +13,7 @@ export const ROUTES = {
   quotations: {
     list: "/quotations",
     new: "/quotations/new",
-    detail: (id: number) => `/quotations/${id}`,
+    detail: (id: string) => `/quotations/${id}`,
   },
   admin: "/admin",
 };
