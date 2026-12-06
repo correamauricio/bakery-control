@@ -10,7 +10,8 @@ const client =
   globalForDb.postgresClient ??
   postgres(process.env.DATABASE_URL as string, {
     prepare: false,
-    max: process.env.NODE_ENV === "production" ? 1 : 5,
+    fetch_types: false,
+    max: 5,
     idle_timeout: 20,
     connect_timeout: 10,
   });
