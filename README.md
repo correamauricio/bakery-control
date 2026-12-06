@@ -1,5 +1,9 @@
 # Bakery Control — Padaria Vó Maria
 
+## Vídeo demonstrativo: [ASSISTIR](https://youtu.be/d9iideQoQ9k)
+
+### Acessar o site: [Clique aqui](https://bakery-control-peach.vercel.app/sign-in)
+
 Sistema web fullstack para controle de catálogo de insumos, cadastro de fornecedores, gestão de cotações de compra com envio via WhatsApp e painel administrativo com controle de acesso baseado em papéis (RBAC), desenvolvido com **Next.js 16 (App Router)**, **Drizzle ORM**, **PostgreSQL** e **Better Auth**.
 
 ## Funcionalidades Principais
