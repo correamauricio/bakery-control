@@ -1,9 +1,6 @@
-import { config } from "dotenv";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { relations } from "./schema";
-
-config({ path: ".env" }); // or .env.local
 
 const globalForDb = globalThis as unknown as {
   postgresClient?: ReturnType<typeof postgres>;
@@ -11,10 +8,13 @@ const globalForDb = globalThis as unknown as {
 
 const client =
   globalForDb.postgresClient ??
-  postgres(process.env.DATABASE_URL as string, { prepare: false });
+  postgres(process.env.DATABASE_URL as string, {
+    prepare: false,
+    max: process.env.NODE_ENV === "production" ? 1 : 5,
+    idle_timeout: 20,
+    connect_timeout: 10,
+  });
 
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.postgresClient = client;
-}
+globalForDb.postgresClient = client;
 
 export const db = drizzle({ client, relations });
