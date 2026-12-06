@@ -3,7 +3,11 @@ import "server-only";
 import { and, asc, count, desc, eq, ilike, type SQL } from "drizzle-orm";
 import { db } from "@/db/drizzle";
 import { product, productCategory } from "@/db/schema";
-import type { ListProductsQuery } from "@/validations/product.schema";
+import type {
+  CreateProductInput,
+  ListProductsQuery,
+  UpdateProductInput,
+} from "@/validations/product.schema";
 
 export interface ProductListItem {
   id: string;
@@ -29,6 +33,17 @@ export interface ProductCategoryOption {
   name: string;
 }
 
+export interface ProductCategoryWithCount extends ProductCategoryOption {
+  productCount: number;
+}
+
+export class CategoryNotFoundError extends Error {
+  constructor() {
+    super("Categoria não encontrada para esta organização.");
+    this.name = "CategoryNotFoundError";
+  }
+}
+
 const productSelectFields = {
   id: product.id,
   name: product.name,
@@ -39,6 +54,26 @@ const productSelectFields = {
   createdAt: product.createdAt,
   updatedAt: product.updatedAt,
 };
+
+async function ensureCategoryBelongsToOrg(
+  organizationId: string,
+  categoryId: string,
+): Promise<void> {
+  const [category] = await db
+    .select({ id: productCategory.id })
+    .from(productCategory)
+    .where(
+      and(
+        eq(productCategory.id, categoryId),
+        eq(productCategory.organizationId, organizationId),
+      ),
+    )
+    .limit(1);
+
+  if (!category) {
+    throw new CategoryNotFoundError();
+  }
+}
 
 /**
  * Lists products for an organization with optional search, category filter, and pagination.
@@ -102,6 +137,81 @@ export async function getProductById(
 }
 
 /**
+ * Creates a product inside the organization after validating category ownership.
+ */
+export async function createProduct(
+  organizationId: string,
+  userId: string,
+  input: CreateProductInput,
+): Promise<ProductListItem> {
+  await ensureCategoryBelongsToOrg(organizationId, input.categoryId);
+
+  const [created] = await db
+    .insert(product)
+    .values({
+      organizationId,
+      userId,
+      name: input.name,
+      categoryId: input.categoryId,
+    })
+    .returning({ id: product.id });
+
+  const item = await getProductById(organizationId, created.id);
+  if (!item) {
+    throw new Error("Erro ao carregar produto recém-criado.");
+  }
+
+  return item;
+}
+
+/**
+ * Updates a product scoped to the organization after validating category ownership.
+ */
+export async function updateProduct(
+  organizationId: string,
+  input: UpdateProductInput,
+): Promise<ProductListItem | null> {
+  await ensureCategoryBelongsToOrg(organizationId, input.categoryId);
+
+  const [updated] = await db
+    .update(product)
+    .set({
+      name: input.name,
+      categoryId: input.categoryId,
+    })
+    .where(
+      and(
+        eq(product.id, input.id),
+        eq(product.organizationId, organizationId),
+      ),
+    )
+    .returning({ id: product.id });
+
+  if (!updated) {
+    return null;
+  }
+
+  return getProductById(organizationId, updated.id);
+}
+
+/**
+ * Deletes a product scoped to the organization.
+ */
+export async function deleteProduct(
+  organizationId: string,
+  id: string,
+): Promise<boolean> {
+  const [deleted] = await db
+    .delete(product)
+    .where(
+      and(eq(product.id, id), eq(product.organizationId, organizationId)),
+    )
+    .returning({ id: product.id });
+
+  return Boolean(deleted);
+}
+
+/**
  * Lists product categories for an organization, ordered alphabetically.
  */
 export async function listProductCategories(
@@ -115,4 +225,103 @@ export async function listProductCategories(
     .from(productCategory)
     .where(eq(productCategory.organizationId, organizationId))
     .orderBy(asc(productCategory.name));
+}
+
+/**
+ * Lists product categories with product counts for an organization.
+ */
+export async function listProductCategoriesWithCount(
+  organizationId: string,
+): Promise<ProductCategoryWithCount[]> {
+  const rows = await db
+    .select({
+      id: productCategory.id,
+      name: productCategory.name,
+      productCount: count(product.id),
+    })
+    .from(productCategory)
+    .leftJoin(
+      product,
+      and(
+        eq(product.categoryId, productCategory.id),
+        eq(product.organizationId, organizationId),
+      ),
+    )
+    .where(eq(productCategory.organizationId, organizationId))
+    .groupBy(productCategory.id, productCategory.name)
+    .orderBy(asc(productCategory.name));
+
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    productCount: Number(row.productCount),
+  }));
+}
+
+/**
+ * Creates a product category scoped to the organization.
+ */
+export async function createProductCategory(
+  organizationId: string,
+  userId: string,
+  name: string,
+): Promise<ProductCategoryOption> {
+  const [created] = await db
+    .insert(productCategory)
+    .values({
+      organizationId,
+      userId,
+      name,
+    })
+    .returning({
+      id: productCategory.id,
+      name: productCategory.name,
+    });
+
+  return created;
+}
+
+/**
+ * Updates a product category name scoped to the organization.
+ */
+export async function updateProductCategory(
+  organizationId: string,
+  id: string,
+  name: string,
+): Promise<ProductCategoryOption | null> {
+  const [updated] = await db
+    .update(productCategory)
+    .set({ name })
+    .where(
+      and(
+        eq(productCategory.id, id),
+        eq(productCategory.organizationId, organizationId),
+      ),
+    )
+    .returning({
+      id: productCategory.id,
+      name: productCategory.name,
+    });
+
+  return updated ?? null;
+}
+
+/**
+ * Deletes a product category scoped to the organization.
+ */
+export async function deleteProductCategory(
+  organizationId: string,
+  id: string,
+): Promise<boolean> {
+  const [deleted] = await db
+    .delete(productCategory)
+    .where(
+      and(
+        eq(productCategory.id, id),
+        eq(productCategory.organizationId, organizationId),
+      ),
+    )
+    .returning({ id: productCategory.id });
+
+  return Boolean(deleted);
 }
