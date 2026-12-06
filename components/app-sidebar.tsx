@@ -17,6 +17,7 @@ import {
 import {
   IconHome,
   IconBuildingStore,
+  IconPackage,
   IconDashboard,
   IconListDetails,
   IconChartBar,
@@ -49,6 +50,11 @@ const data = {
       title: "Início",
       url: ROUTES.home,
       icon: <IconHome />,
+    },
+    {
+      title: "Produtos",
+      url: ROUTES.products.list,
+      icon: <IconPackage />,
     },
     {
       title: "Compra de estoque",

@@ -4,6 +4,9 @@ export const ROUTES = {
     signIn: "/sign-in",
   },
   home: "/dashboard",
+  products: {
+    list: "/products",
+  },
   quotations: {
     list: "/quotations",
     new: "/quotations/new",
