@@ -63,6 +63,7 @@ export function ProductFormDialog({
 
   const form = useForm<CreateProductInput>({
     resolver: zodResolver(createProductSchema),
+    mode: "onTouched",
     defaultValues: {
       name: product?.name ?? "",
       categoryId: product?.categoryId ?? "",

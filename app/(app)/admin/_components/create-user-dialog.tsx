@@ -54,6 +54,7 @@ export function CreateUserDialog({
 
   const form = useForm<CreateAdminUserInput>({
     resolver: zodResolver(createAdminUserSchema),
+    mode: "onTouched",
     defaultValues: {
       name: "",
       email: "",

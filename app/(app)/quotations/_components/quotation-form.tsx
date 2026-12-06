@@ -104,6 +104,7 @@ export function QuotationForm({
 
   const form = useForm<CreateQuotationInput>({
     resolver: zodResolver(createQuotationSchema),
+    mode: "onTouched",
     defaultValues,
   });
 

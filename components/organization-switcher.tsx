@@ -82,6 +82,7 @@ export function CreateOrganizationForm({
   const router = useRouter();
   const form = useForm<CreateOrganizationInput>({
     resolver: zodResolver(createOrganizationSchema),
+    mode: "onTouched",
     defaultValues: { name: "" },
   });
 

@@ -51,6 +51,7 @@ export function SupplierFormDialog({
 
   const form = useForm<CreateSupplierInput>({
     resolver: zodResolver(createSupplierSchema),
+    mode: "onTouched",
     defaultValues: {
       name: supplier?.name ?? "",
       phone: supplier ? formatPhoneBR(supplier.phone) : "",

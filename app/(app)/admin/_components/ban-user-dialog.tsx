@@ -37,6 +37,7 @@ export function BanUserDialog({
 
   const form = useForm<BanUserInput>({
     resolver: zodResolver(banUserSchema),
+    mode: "onTouched",
     defaultValues: {
       userId: user?.id ?? "",
       banReason: "",

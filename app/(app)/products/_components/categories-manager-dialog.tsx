@@ -62,6 +62,7 @@ export function CategoriesManagerDialog({
 
   const form = useForm<CreateCategoryInput>({
     resolver: zodResolver(createCategorySchema),
+    mode: "onTouched",
     defaultValues: { name: "" },
   });
 

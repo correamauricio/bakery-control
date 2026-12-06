@@ -25,6 +25,7 @@ export function SignInForm() {
 
   const form = useForm<SignInInput>({
     resolver: zodResolver(signInSchema),
+    mode: "onTouched",
     defaultValues: {
       email: "",
       password: "",
