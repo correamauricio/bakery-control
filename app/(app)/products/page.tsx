@@ -1,10 +1,6 @@
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { EmptyOrganizationState } from "@/components/empty-organization-state";
 import { verifySession } from "@/lib/auth/session";
+import { listUserOrganizations } from "@/services/organization.service";
 import {
   listProductCategoriesWithCount,
   listProducts,
@@ -16,18 +12,8 @@ export default async function ProductsPage() {
   const organizationId = session.session.activeOrganizationId;
 
   if (!organizationId) {
-    return (
-      <div className="px-4 lg:px-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Nenhuma organização ativa</CardTitle>
-            <CardDescription>
-              Selecione ou crie uma organização para visualizar os produtos.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
-    );
+    const organizations = await listUserOrganizations(session.user.id);
+    return <EmptyOrganizationState organizations={organizations} />;
   }
 
   const [initialData, categories] = await Promise.all([

@@ -5,14 +5,12 @@ import * as React from "react";
 import { NavMain } from "@/components/nav-main";
 import { NavSecondary } from "@/components/nav-secondary";
 import { NavUser } from "@/components/nav-user";
+import { OrganizationSwitcher } from "@/components/organization-switcher";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import {
   IconHome,
@@ -32,11 +30,10 @@ import {
   IconDatabase,
   IconReport,
   IconFileWord,
-  IconInnerShadowTop,
   IconUserShield,
 } from "@tabler/icons-react";
-import Link from "next/link";
 import { ROUTES } from "@/constants/routes";
+import type { OrganizationSummary } from "@/services/organization.service";
 import { UserProfileProps } from "@/types/auth";
 
 const data = {
@@ -79,22 +76,21 @@ const data = {
 
 export function AppSidebar({
   user,
+  organizations,
+  activeOrganizationId,
   ...props
-}: { user: UserProfileProps } & React.ComponentProps<typeof Sidebar>) {
+}: {
+  user: UserProfileProps;
+  organizations: OrganizationSummary[];
+  activeOrganizationId?: string | null;
+} & React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              className="data-[slot=sidebar-menu-button]:p-1.5!"
-              render={<Link href={ROUTES.home} />}
-            >
-              <IconInnerShadowTop className="size-5!" />
-              <span className="text-base font-semibold">Padaria Vó Maria</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <OrganizationSwitcher
+          organizations={organizations}
+          activeOrganizationId={activeOrganizationId}
+        />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} user={user} />
