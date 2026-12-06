@@ -1,8 +1,16 @@
 "use client";
 
 import { createColumnHelper } from "@tanstack/react-table";
-import { type DataTableFeatures } from "./data-table-features";
-import { IconDots, IconArrowsSort } from "@tabler/icons-react";
+import {
+  IconArrowsSort,
+  IconCopy,
+  IconDots,
+  IconEdit,
+  IconTrash,
+} from "@tabler/icons-react";
+import { toast } from "sonner";
+
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -14,98 +22,137 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { ProductListItem } from "@/services/product.service";
+import { type DataTableFeatures } from "./data-table-features";
 
-// This type is used to define the shape of our data.
-// You can use a Zod schema here if you want.
-export type Payment = {
-  id: string;
-  amount: number;
-  status: "pending" | "processing" | "success" | "failed";
-  email: string;
-};
+interface ProductColumnsOptions {
+  onEdit: (product: ProductListItem) => void;
+  onDelete: (product: ProductListItem) => void;
+}
 
-// Use `accessor` for data columns and `display` for columns without one.
-const columnHelper = createColumnHelper<DataTableFeatures, Payment>();
+const columnHelper = createColumnHelper<DataTableFeatures, ProductListItem>();
 
-export const columns = columnHelper.columns([
-  columnHelper.display({
-    id: "select",
-    header: ({ table }) => (
-      <Checkbox
-        checked={table.getIsAllPageRowsSelected()}
-        indeterminate={
-          table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()
-        }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
-      />
-    ),
-    enableSorting: false,
-    enableHiding: false,
-  }),
-  columnHelper.accessor("status", {
-    header: "Status",
-  }),
-  columnHelper.accessor("email", {
-    header: ({ column }) => {
-      return (
+export function createProductColumns({
+  onEdit,
+  onDelete,
+}: ProductColumnsOptions) {
+  return columnHelper.columns([
+    columnHelper.display({
+      id: "select",
+      header: ({ table }) => (
+        <Checkbox
+          checked={table.getIsAllPageRowsSelected()}
+          indeterminate={
+            table.getIsSomePageRowsSelected() &&
+            !table.getIsAllPageRowsSelected()
+          }
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+          aria-label="Selecionar todos"
+        />
+      ),
+      cell: ({ row }) => (
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label="Selecionar produto"
+        />
+      ),
+      enableSorting: false,
+      enableHiding: false,
+    }),
+    columnHelper.accessor("name", {
+      header: ({ column }) => (
         <Button
           variant="ghost"
+          size="sm"
+          className="-ml-2"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
-          Email
-          <IconArrowsSort className="ml-2 h-4 w-4" />
+          Produto
+          <IconArrowsSort className="ml-2 size-4" />
         </Button>
-      );
-    },
-  }),
-  columnHelper.accessor("amount", {
-    header: () => <div className="text-right">Amount</div>,
-    cell: ({ row }) => {
-      const amount = parseFloat(row.getValue("amount"));
-      const formatted = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-      }).format(amount);
+      ),
+      cell: ({ row }) => (
+        <span className="font-medium text-foreground">
+          {row.getValue("name")}
+        </span>
+      ),
+    }),
+    columnHelper.accessor("categoryName", {
+      header: "Categoria",
+      cell: ({ row }) => (
+        <Badge variant="secondary">{row.getValue("categoryName")}</Badge>
+      ),
+    }),
+    columnHelper.accessor("createdAt", {
+      header: ({ column }) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="-ml-2"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
+          Criado em
+          <IconArrowsSort className="ml-2 size-4" />
+        </Button>
+      ),
+      cell: ({ row }) => {
+        const value = row.original.createdAt;
+        const date = value instanceof Date ? value : new Date(value);
 
-      return <div className="text-right font-medium">{formatted}</div>;
-    },
-  }),
-  columnHelper.display({
-    id: "actions",
-    cell: ({ row }) => {
-      const payment = row.original;
+        return (
+          <span className="text-muted-foreground">
+            {new Intl.DateTimeFormat("pt-BR", {
+              dateStyle: "short",
+            }).format(date)}
+          </span>
+        );
+      },
+    }),
+    columnHelper.display({
+      id: "actions",
+      cell: ({ row }) => {
+        const product = row.original;
 
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={<Button variant="ghost" className="h-8 w-8 p-0" />}
-          >
-            <span className="sr-only">Open menu</span>
-            <IconDots className="h-4 w-4" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>Actions</DropdownMenuLabel>
-              <DropdownMenuItem
-                onClick={() => navigator.clipboard.writeText(payment.id)}
+        return (
+          <div className="flex justify-end">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={<Button variant="ghost" className="size-8 p-0" />}
               >
-                Copy payment ID
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>View customer</DropdownMenuItem>
-              <DropdownMenuItem>View payment details</DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      );
-    },
-  }),
-]);
+                <span className="sr-only">Abrir menu</span>
+                <IconDots className="size-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Ações</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => onEdit(product)}>
+                    <IconEdit />
+                    Editar produto
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(product.id);
+                      toast.success("ID do produto copiado.");
+                    }}
+                  >
+                    <IconCopy />
+                    Copiar ID
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => onDelete(product)}
+                >
+                  <IconTrash />
+                  Excluir produto
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        );
+      },
+    }),
+  ]);
+}
