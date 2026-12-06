@@ -199,7 +199,10 @@ export function QuotationsList({ initialData }: QuotationsListProps) {
             <span className="text-sm text-muted-foreground">
               {data.total} {data.total === 1 ? "orçamento" : "orçamentos"}
             </span>
-            <Button render={<Link href={ROUTES.quotations.new} />}>
+            <Button
+              nativeButton={false}
+              render={<Link href={ROUTES.quotations.new} />}
+            >
               <IconPlus data-icon="inline-start" />
               Novo orçamento
             </Button>

@@ -37,6 +37,7 @@ export function RecentQuotations({ quotations }: RecentQuotationsProps) {
         <CardContent className="flex flex-col gap-2">
           <Button
             className="justify-between"
+            nativeButton={false}
             render={<Link href={ROUTES.quotations.new} />}
           >
             <span className="flex items-center gap-2">
@@ -48,6 +49,7 @@ export function RecentQuotations({ quotations }: RecentQuotationsProps) {
           <Button
             variant="outline"
             className="justify-between"
+            nativeButton={false}
             render={<Link href={ROUTES.products.list} />}
           >
             <span className="flex items-center gap-2">
@@ -59,6 +61,7 @@ export function RecentQuotations({ quotations }: RecentQuotationsProps) {
           <Button
             variant="outline"
             className="justify-between"
+            nativeButton={false}
             render={<Link href={ROUTES.suppliers.list} />}
           >
             <span className="flex items-center gap-2">
@@ -79,6 +82,7 @@ export function RecentQuotations({ quotations }: RecentQuotationsProps) {
           <Button
             variant="ghost"
             size="sm"
+            nativeButton={false}
             render={<Link href={ROUTES.quotations.list} />}
           >
             Ver todos

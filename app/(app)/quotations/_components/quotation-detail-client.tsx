@@ -209,6 +209,7 @@ export function QuotationDetailClient({
               variant="ghost"
               size="sm"
               className="-ml-2"
+              nativeButton={false}
               render={<Link href={ROUTES.quotations.list} />}
             >
               <IconArrowLeft data-icon="inline-start" />

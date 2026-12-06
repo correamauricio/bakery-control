@@ -171,6 +171,7 @@ export function SuppliersTable({ initialData }: SuppliersTableProps) {
                       <Button
                         size="xs"
                         variant="outline"
+                        nativeButton={false}
                         render={
                           <a
                             href={buildWhatsAppUrl(item.phone)}

@@ -51,6 +51,7 @@ export function CategoryChart({ data }: CategoryChartProps) {
             <Button
               variant="outline"
               size="sm"
+              nativeButton={false}
               render={<Link href={ROUTES.products.list} />}
             >
               Cadastrar produtos

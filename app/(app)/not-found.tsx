@@ -22,7 +22,7 @@ export default function AppNotFound() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button render={<Link href={ROUTES.home} />}>
+          <Button nativeButton={false} render={<Link href={ROUTES.home} />}>
             <IconArrowLeft data-icon="inline-start" />
             Voltar ao início
           </Button>

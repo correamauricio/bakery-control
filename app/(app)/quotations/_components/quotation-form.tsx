@@ -183,7 +183,10 @@ export function QuotationForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button render={<Link href={ROUTES.products.list} />}>
+          <Button
+            nativeButton={false}
+            render={<Link href={ROUTES.products.list} />}
+          >
             Ir para Produtos
           </Button>
         </CardContent>
@@ -473,6 +476,7 @@ export function QuotationForm({
                   <Button
                     variant="outline"
                     size="sm"
+                    nativeButton={false}
                     render={<Link href={ROUTES.suppliers.list} />}
                   >
                     Cadastrar fornecedores
@@ -560,6 +564,7 @@ export function QuotationForm({
           <Button
             type="button"
             variant="outline"
+            nativeButton={false}
             render={<Link href={ROUTES.quotations.list} />}
           >
             Cancelar
