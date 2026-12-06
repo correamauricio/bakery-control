@@ -1,3 +1,4 @@
+import { asc, eq } from "drizzle-orm";
 import { betterAuth } from "better-auth/minimal";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@/db/drizzle";
@@ -17,6 +18,31 @@ export const auth = betterAuth({
     cookieCache: {
       enabled: true,
       maxAge: 5 * 60,
+    },
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (createdSession) => {
+          const [firstMembership] = await db
+            .select({ organizationId: schema.member.organizationId })
+            .from(schema.member)
+            .where(eq(schema.member.userId, createdSession.userId))
+            .orderBy(asc(schema.member.createdAt))
+            .limit(1);
+
+          if (!firstMembership) {
+            return;
+          }
+
+          return {
+            data: {
+              ...createdSession,
+              activeOrganizationId: firstMembership.organizationId,
+            },
+          };
+        },
+      },
     },
   },
   plugins: [organization(), admin(), nextCookies()], // make sure nextCookies is the last plugin in the array

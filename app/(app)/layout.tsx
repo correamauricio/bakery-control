@@ -2,6 +2,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { SiteHeader } from "@/components/site-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { verifySession } from "@/lib/auth/session";
+import { listUserOrganizations } from "@/services/organization.service";
 
 export default async function AppLayout({
   children,
@@ -9,6 +10,7 @@ export default async function AppLayout({
   children: React.ReactNode;
 }>) {
   const session = await verifySession();
+  const organizations = await listUserOrganizations(session.user.id);
 
   return (
     <SidebarProvider
@@ -19,7 +21,12 @@ export default async function AppLayout({
         } as React.CSSProperties
       }
     >
-      <AppSidebar variant="inset" user={session.user} />
+      <AppSidebar
+        variant="inset"
+        user={session.user}
+        organizations={organizations}
+        activeOrganizationId={session.session.activeOrganizationId}
+      />
       <SidebarInset>
         <SiteHeader />
         <div className="flex flex-1 flex-col">

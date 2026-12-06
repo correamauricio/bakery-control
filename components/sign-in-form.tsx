@@ -1,108 +1,119 @@
 "use client";
 
-import { authClient } from "@/lib/auth/auth-client";
-import { useState } from "react";
-import { ROUTES } from "@/constants/routes";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { ROUTES } from "@/constants/routes";
+import { authClient } from "@/lib/auth/auth-client";
+import { signInSchema, type SignInInput } from "@/validations/auth.schema";
 
 export function SignInForm() {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const router = useRouter();
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
+  const form = useForm<SignInInput>({
+    resolver: zodResolver(signInSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
 
+  async function onSubmit(values: SignInInput) {
     try {
-      const { data, error } = await authClient.signIn.email(
-        {
-          email,
-          password,
-          callbackURL: ROUTES.home,
-        },
-        {
-          onRequest: (ctx) => {
-            //show loading
-          },
-          onSuccess: (ctx) => {
-            router.push(ROUTES.home);
-          },
-          onError: (ctx) => {
-            // display the error message
-            alert(ctx.error.message);
-          },
-        },
-      );
+      const { error } = await authClient.signIn.email({
+        email: values.email,
+        password: values.password,
+      });
 
       if (error) {
-        setError(error.message || "Sign in failed");
+        toast.error(error.message || "E-mail ou senha inválidos.");
+        return;
       }
+
+      toast.success("Login realizado com sucesso!");
+      router.push(ROUTES.home);
+      router.refresh();
     } catch {
-      setError("An unexpected error occured");
-    } finally {
-      setLoading(false);
+      toast.error("Ocorreu um erro inesperado ao entrar. Tente novamente.");
     }
-  };
+  }
 
   return (
-    <form onSubmit={handleSubmit} className="p-6 md:p-8">
+    <form onSubmit={form.handleSubmit(onSubmit)} className="p-6 md:p-8">
       <FieldGroup>
         <div className="flex flex-col items-center gap-2 text-center">
-          <h1 className="text-2xl font-bold">Welcome back</h1>
+          <h1 className="text-2xl font-bold tracking-tight">
+            Bem-vindo de volta
+          </h1>
           <p className="text-sm text-balance text-muted-foreground">
-            Sign in to your account to continue.
+            Entre com seu e-mail e senha para acessar o painel da padaria.
           </p>
         </div>
+
+        <Controller
+          name="email"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="sign-in-email">E-mail</FieldLabel>
+              <Input
+                {...field}
+                id="sign-in-email"
+                type="email"
+                placeholder="voce@padaria.com.br"
+                autoComplete="email"
+                aria-invalid={fieldState.invalid}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="password"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="sign-in-password">Senha</FieldLabel>
+              <Input
+                {...field}
+                id="sign-in-password"
+                type="password"
+                autoComplete="current-password"
+                aria-invalid={fieldState.invalid}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+
         <Field>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
-          <Input
-            id="email"
-            type="email"
-            placeholder="m@example.com"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="password">Password</FieldLabel>
-          <Input
-            id="password"
-            type="password"
-            autoComplete="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </Field>
-        <Field>
-          <Button type="submit" disabled={loading}>
-            Sign in
-            {loading && <Spinner data-icon="inline-start" />}
+          <Button type="submit" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting && (
+              <Spinner data-icon="inline-start" />
+            )}
+            Entrar
           </Button>
         </Field>
+
         <FieldDescription className="text-center">
-          Don't have an account? <Link href={ROUTES.auth.signUp}>Sign up</Link>
+          Não possui uma conta?{" "}
+          <Link href={ROUTES.auth.signUp}>Cadastre-se</Link>
         </FieldDescription>
       </FieldGroup>
-
-      {error && <div className="text-red-500 text-sm text-center">{error}</div>}
     </form>
   );
 }
