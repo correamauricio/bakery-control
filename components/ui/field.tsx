@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
+import { IconAlertCircle } from "@tabler/icons-react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
@@ -216,10 +217,14 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-sm font-normal text-destructive", className)}
+      className={cn(
+        "flex items-start gap-1.5 text-xs font-medium text-destructive animate-in fade-in-0 slide-in-from-top-1 duration-200",
+        className
+      )}
       {...props}
     >
-      {content}
+      <IconAlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+      <span>{content}</span>
     </div>
   )
 }
