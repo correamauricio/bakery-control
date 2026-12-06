@@ -1,15 +1,33 @@
 import Link from "next/link";
+import { IconArrowLeft } from "@tabler/icons-react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { ROUTES } from "@/constants/routes";
 
-export default function DashboardNotFound() {
+export default function AppNotFound() {
   return (
-    <div className="p-8 pt-0">
-      <h1 className="text-xl font-semibold">Página não encontrada</h1>
-      <p className="mt-2 text-muted-foreground">
-        A página solicitada não existe ou não está disponível.
-      </p>
-      <Link href="/dashboard" className="mt-4 inline-block underline">
-        Voltar ao dashboard
-      </Link>
+    <div className="px-4 lg:px-6">
+      <Card className="mx-auto max-w-md">
+        <CardHeader>
+          <CardTitle>Página não encontrada</CardTitle>
+          <CardDescription>
+            A página solicitada não existe, foi removida ou você não possui
+            permissão para acessá-la.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button render={<Link href={ROUTES.home} />}>
+            <IconArrowLeft data-icon="inline-start" />
+            Voltar ao início
+          </Button>
+        </CardContent>
+      </Card>
     </div>
   );
 }
