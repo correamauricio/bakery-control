@@ -79,6 +79,7 @@ export function BanUserDialog({
 
         <form
           onSubmit={form.handleSubmit(onSubmit)}
+          noValidate
           className="flex flex-col gap-4"
         >
           <Controller

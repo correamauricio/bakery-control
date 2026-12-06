@@ -157,6 +157,7 @@ export function CategoriesManagerDialog({
 
           <form
             onSubmit={form.handleSubmit(onCreateSubmit)}
+            noValidate
             className="flex flex-col gap-2"
           >
             <Controller

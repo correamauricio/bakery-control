@@ -56,7 +56,11 @@ export function SignUpForm() {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="p-6 md:p-8">
+    <form
+      onSubmit={form.handleSubmit(onSubmit)}
+      noValidate
+      className="p-6 md:p-8"
+    >
       <FieldGroup>
         <div className="flex flex-col items-center gap-2 text-center">
           <h1 className="text-2xl font-bold tracking-tight">Criar sua conta</h1>

@@ -102,6 +102,7 @@ export function SupplierFormDialog({
 
         <form
           onSubmit={form.handleSubmit(onSubmit)}
+          noValidate
           className="flex flex-col gap-4"
         >
           <FieldGroup>

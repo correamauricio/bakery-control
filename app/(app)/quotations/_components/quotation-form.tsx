@@ -198,6 +198,7 @@ export function QuotationForm({
   return (
     <form
       onSubmit={form.handleSubmit(onSubmit)}
+      noValidate
       className="flex flex-col gap-6"
     >
       <Card>
