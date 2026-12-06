@@ -7,6 +7,9 @@ export const ROUTES = {
   products: {
     list: "/products",
   },
+  suppliers: {
+    list: "/suppliers",
+  },
   quotations: {
     list: "/quotations",
     new: "/quotations/new",
