@@ -6,10 +6,9 @@ import {
 } from "@/components/ui/card";
 import { verifySession } from "@/lib/auth/session";
 import {
-  listProductCategories,
+  listProductCategoriesWithCount,
   listProducts,
 } from "@/services/product.service";
-import { columns } from "./columns";
 import { DataTable } from "./data-table";
 
 export default async function ProductsPage() {
@@ -33,7 +32,7 @@ export default async function ProductsPage() {
 
   const [initialData, categories] = await Promise.all([
     listProducts(organizationId, { page: 1, pageSize: 20 }),
-    listProductCategories(organizationId),
+    listProductCategoriesWithCount(organizationId),
   ]);
 
   return (
@@ -43,15 +42,12 @@ export default async function ProductsPage() {
           Produtos
         </h1>
         <p className="text-sm text-muted-foreground">
-          Visualize e filtre os produtos cadastrados na sua organização.
+          Cadastre, filtre e gerencie os produtos e categorias da sua
+          organização.
         </p>
       </div>
 
-      <DataTable
-        columns={columns}
-        initialData={initialData}
-        categories={categories}
-      />
+      <DataTable initialData={initialData} initialCategories={categories} />
     </div>
   );
 }
