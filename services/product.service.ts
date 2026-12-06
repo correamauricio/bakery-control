@@ -33,6 +33,12 @@ export interface ProductCategoryOption {
   name: string;
 }
 
+export interface ProductOption {
+  id: string;
+  name: string;
+  categoryName: string;
+}
+
 export interface ProductCategoryWithCount extends ProductCategoryOption {
   productCount: number;
 }
@@ -209,6 +215,24 @@ export async function deleteProduct(
     .returning({ id: product.id });
 
   return Boolean(deleted);
+}
+
+/**
+ * Lists all products for an organization ordered alphabetically by name.
+ */
+export async function listAllProducts(
+  organizationId: string,
+): Promise<ProductOption[]> {
+  return db
+    .select({
+      id: product.id,
+      name: product.name,
+      categoryName: productCategory.name,
+    })
+    .from(product)
+    .innerJoin(productCategory, eq(product.categoryId, productCategory.id))
+    .where(eq(product.organizationId, organizationId))
+    .orderBy(asc(product.name));
 }
 
 /**
